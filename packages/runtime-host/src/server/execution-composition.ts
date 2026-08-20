@@ -51,7 +51,7 @@ import { type RuntimeHostedRootAuthority } from '@maka/runtime/message-authority
 import {
   openInteractiveProjectCatalogForWrite,
   type InteractiveProjectCatalogWriter,
-} from '@maka/storage';
+} from '@maka/storage/project-catalog-authority';
 import { createAgentGraphControlStore } from '@maka/storage/agent-graph-control-store';
 import {
   createArtifactAttachmentResourceReader,
