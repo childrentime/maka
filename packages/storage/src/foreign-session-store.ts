@@ -57,6 +57,7 @@ import {
   type ForeignSessionSource,
   type ForeignSessionSummary,
 } from '@maka/core/foreign-session';
+import { loadSqliteModule } from './sqlite-module.js';
 
 export interface ForeignSessionScanOptions {
   /** Only sessions whose recorded cwd equals this path (after realpath-free
@@ -536,7 +537,7 @@ async function readCodexThreadRows(
   cwdFilter?: string,
 ): Promise<CodexThreadRow[] | undefined> {
   try {
-    const sqlite = await import('node:sqlite');
+    const sqlite = loadSqliteModule();
     const db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
     try {
       const columns = new Set(

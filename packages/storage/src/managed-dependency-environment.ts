@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { createRequire } from 'node:module';
 import {
   chmod,
   cp,
@@ -19,6 +18,7 @@ import {
 } from 'node:fs/promises';
 import { dirname, isAbsolute, join, normalize, posix, relative, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import { tryLock, unlock } from 'fs-native-extensions';
 
 const MANAGED_DEPENDENCY_IDENTITY_DOMAIN = 'maka.managed_dependency_environment.v1\0';
@@ -59,7 +59,6 @@ const RECEIPT_KEYS = [
   'contentBytes',
   'contentEntries',
 ] as const;
-const require = createRequire(import.meta.url);
 
 export type ManagedDependencyPackageManager = 'npm' | 'pnpm' | 'yarn';
 
@@ -202,7 +201,7 @@ interface DependencyAuthorityOwnerLock {
 }
 
 function openDependencyReceiptAuthority(path: string): DependencyReceiptAuthority {
-  const Database = (require('node:sqlite') as typeof import('node:sqlite')).DatabaseSync;
+  const Database = loadDatabaseSync();
   const database: DatabaseSync = new Database(path);
   database.exec('PRAGMA synchronous = FULL');
   const version = Number(

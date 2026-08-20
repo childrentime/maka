@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync, loadSqliteModule } from './sqlite-module.js';
 import {
   configureSqliteRuntimeDatabase,
   configureSqliteRuntimeLockWait,
@@ -118,7 +118,6 @@ const RELEASED_CUTOVER_STORE_VALIDATION_KEYS: ReadonlyMap<string, ReadonlySet<st
   ['workflow_task_ledger', new Set(['sessions', 'events'])],
 ]);
 
-const require = createRequire(import.meta.url);
 const owners = new Map<string, OperationalStateDatabaseOwner>();
 
 export interface OperationalStateDatabaseOptions {
@@ -580,29 +579,6 @@ function registerSchema(db: DatabaseSync, scope: string, version: number, applie
         ELSE excluded.applied_at
       END
   `).run(scope, version, appliedAt);
-}
-
-function loadDatabaseSync(): typeof import('node:sqlite').DatabaseSync {
-  const emitWarning = process.emitWarning;
-  process.emitWarning = ((warning: string | Error, ...args: unknown[]) => {
-    const warningType = typeof args[0] === 'string' ? args[0] : undefined;
-    if (
-      warningType === 'ExperimentalWarning' &&
-      String(warning).startsWith('SQLite is an experimental feature')
-    ) {
-      return;
-    }
-    Reflect.apply(emitWarning, process, [warning, ...args]);
-  }) as typeof process.emitWarning;
-  try {
-    return (require('node:sqlite') as typeof import('node:sqlite')).DatabaseSync;
-  } finally {
-    process.emitWarning = emitWarning;
-  }
-}
-
-function loadSqliteModule(): typeof import('node:sqlite') {
-  return require('node:sqlite') as typeof import('node:sqlite');
 }
 
 function rollback(db: DatabaseSync): void {

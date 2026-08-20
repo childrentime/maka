@@ -10,6 +10,7 @@ import type {
   ExternalSessionQuery,
   ExternalSessionSummary,
 } from '@maka/core/external-session';
+import { loadSqliteModule } from './sqlite-module.js';
 
 export const CODEX_SESSION_ADAPTER_ID = 'codex';
 export const CODEX_ROLLOUT_MAX_BYTES = 64 * 1024 * 1024;
@@ -521,7 +522,7 @@ async function readCodexThreadRows(
   exactId?: string,
 ): Promise<CodexThreadRow[] | undefined> {
   try {
-    const sqlite = await import('node:sqlite');
+    const sqlite = loadSqliteModule();
     const db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
     try {
       const columns = new Set(

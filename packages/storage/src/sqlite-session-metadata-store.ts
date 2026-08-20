@@ -1,10 +1,10 @@
-import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { existsSync, mkdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import type { DatabaseSync } from 'node:sqlite';
+import { loadSqliteModule } from './sqlite-module.js';
 import {
   AGENT_GRAPH_CLIENT_PROJECTION_SCHEMA_VERSION,
   AgentGraphClientProjectionConflictError,
@@ -126,29 +126,9 @@ const SQLITE_TURN_CONTRIBUTION_MAX_SOURCE_MESSAGES = 1_024;
 const SQLITE_TURN_CONTRIBUTION_MAX_SOURCE_BYTES = 4 * 1024 * 1024;
 const SQLITE_TURN_LANDMARK_LEGACY_NEIGHBOR_MESSAGES = 32;
 
-const require = createRequire(import.meta.url);
 const AGENT_GRAPH_CONTROL_DELETE_TABLES = SQLITE_AGENT_GRAPH_CONTROL_TABLES.filter(
   (table) => table !== 'agent_graph_epochs',
 ).reverse();
-
-function loadSqliteModule(): typeof import('node:sqlite') {
-  const emitWarning = process.emitWarning;
-  process.emitWarning = ((warning: string | Error, ...args: unknown[]) => {
-    const warningType = typeof args[0] === 'string' ? args[0] : undefined;
-    if (
-      warningType === 'ExperimentalWarning' &&
-      String(warning).startsWith('SQLite is an experimental feature')
-    ) {
-      return;
-    }
-    Reflect.apply(emitWarning, process, [warning, ...args]);
-  }) as typeof process.emitWarning;
-  try {
-    return require('node:sqlite') as typeof import('node:sqlite');
-  } finally {
-    process.emitWarning = emitWarning;
-  }
-}
 
 export type SqliteSessionMetadataStoreFailpoint =
   | 'after_session_row_write'

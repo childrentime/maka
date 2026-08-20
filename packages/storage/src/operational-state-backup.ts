@@ -13,7 +13,8 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import { decodeArtifactRecordJsons } from './artifact-metadata-codec.js';
 import { withArtifactWriterLock } from './artifact-writer-lock.js';
 import { decodeStoredMessage } from './execution-record-codec.js';
@@ -326,7 +327,7 @@ function validateSqlite(path: string, files: readonly OperationalBackupFile[]): 
     if (!metadata.isFile() || metadata.isSymbolicLink()) {
       throw new Error('runtime.sqlite is not a regular file');
     }
-    const database = new DatabaseSync(path, { readOnly: true });
+    const database = new (loadDatabaseSync())(path, { readOnly: true });
     try {
       database.exec('PRAGMA query_only = ON; PRAGMA foreign_keys = ON; BEGIN');
       const integrity = database.prepare('PRAGMA integrity_check').all() as Array<{
@@ -491,7 +492,7 @@ function validateSqlite(path: string, files: readonly OperationalBackupFile[]): 
 }
 
 function normalizeStandaloneSqliteSnapshot(path: string): void {
-  const database = new DatabaseSync(path);
+  const database = new (loadDatabaseSync())(path);
   try {
     const row = database.prepare('PRAGMA journal_mode = DELETE').get() as
       | { journal_mode?: unknown }

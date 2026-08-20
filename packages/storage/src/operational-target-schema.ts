@@ -1,4 +1,5 @@
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import { migrateSqliteArtifactDatabase } from './sqlite-artifact-schema.js';
 import { migrateSqliteCoreExecutionDatabase } from './sqlite-core-execution-schema.js';
 import { migrateSqliteRuntimeDatabase } from './sqlite-runtime-schema.js';
@@ -45,7 +46,7 @@ export function assertCurrentOperationalTargetSchema(database: DatabaseSync): vo
 }
 
 function buildOperationalTargetSchema(): ReadonlyMap<string, string> {
-  const database = new DatabaseSync(':memory:');
+  const database = new (loadDatabaseSync())(':memory:');
   try {
     migrateSqliteRuntimeDatabase(database);
     migrateSqliteSessionMetadataDatabase(database);
@@ -126,7 +127,7 @@ const RELEASED_LEGACY_RETIREMENT_DDL: ReadonlyMap<string, string> = new Map([
 let cachedLegacyRetirementSchema: ReadonlyMap<string, ReadonlyMap<string, string>> | undefined;
 
 function buildLegacyRetirementSchema(): ReadonlyMap<string, ReadonlyMap<string, string>> {
-  const database = new DatabaseSync(':memory:');
+  const database = new (loadDatabaseSync())(':memory:');
   try {
     database.exec('PRAGMA foreign_keys = OFF');
     for (const ddl of RELEASED_LEGACY_RETIREMENT_DDL.values()) database.exec(ddl);

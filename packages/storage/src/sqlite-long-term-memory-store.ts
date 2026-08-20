@@ -7,8 +7,8 @@ import {
   lstatSync,
   openSync,
 } from 'node:fs';
-import { createRequire } from 'node:module';
 import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import {
   MemoryItemStoreConflictError,
   isMemoryItemKind,
@@ -60,7 +60,6 @@ const MAX_IDENTIFIER_CODE_POINTS = 512;
 const MAX_KEY_CODE_POINTS = 256;
 const MAX_OPERATION_RESULT_JSON_CODE_UNITS = 128 * 1_024;
 
-const require = createRequire(import.meta.url);
 
 export type SqliteMemoryItemStoreFailpoint =
   | 'after_item_write'
@@ -1151,10 +1150,6 @@ export class SqliteMemoryItemStore implements MemoryItemStore {
       throw error;
     }
   }
-}
-
-function loadDatabaseSync(): typeof import('node:sqlite').DatabaseSync {
-  return (require('node:sqlite') as typeof import('node:sqlite')).DatabaseSync;
 }
 
 export function buildSqliteMemoryKeySearchQuery(input: {

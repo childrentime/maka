@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import { isDeepStrictEqual } from 'node:util';
 import {
   buildWorkspaceBaselineAuthorityEvents,
@@ -110,11 +110,6 @@ function requireRuntimeEventScanCount(value: unknown): number {
   return value as number;
 }
 
-const require = createRequire(import.meta.url);
-
-function loadDatabaseSync(): typeof import('node:sqlite').DatabaseSync {
-  return (require('node:sqlite') as typeof import('node:sqlite')).DatabaseSync;
-}
 
 function configureSqliteRuntimeReadOnlyDatabase(db: DatabaseSync): void {
   db.exec('PRAGMA busy_timeout = 5000');

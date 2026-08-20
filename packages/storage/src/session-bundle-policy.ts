@@ -1,7 +1,8 @@
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, rename, rm } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
+import { loadDatabaseSync } from './sqlite-module.js';
 import type { ArtifactRecord } from '@maka/core/artifacts';
 import { decodeArtifactRecordJsons } from './artifact-metadata-codec.js';
 import { withArtifactWriterLock } from './artifact-writer-lock.js';
@@ -81,7 +82,7 @@ export async function planSessionBundleExport(
 
   const databasePath = resolve(stateRoot, OPERATIONAL_STATE_DATABASE_NAME);
   await assertRegularFile(databasePath, OPERATIONAL_STATE_DATABASE_NAME);
-  const database = new DatabaseSync(databasePath, { readOnly: true });
+  const database = new (loadDatabaseSync())(databasePath, { readOnly: true });
   let artifacts: ArtifactRecord[];
   try {
     const session = database
@@ -182,7 +183,7 @@ async function exportFilteredDatabase(
   } finally {
     lease.close();
   }
-  const database = new DatabaseSync(destinationPath);
+  const database = new (loadDatabaseSync())(destinationPath);
   try {
     database.exec('PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE');
     const tables = database
